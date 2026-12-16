@@ -1,4 +1,5 @@
 export {
+  captureCoverageSnapshot,
   deriveEncryptionKey,
   lockEncryptionKey,
   recordJouchoAssessment,
@@ -14,8 +15,10 @@ export {
   ActorProfile,
   CoverageMetric,
   EncryptionKeyBundle,
+  RepositoryAnchor,
   HistoricalEvent,
   JouchoAssessment,
+  SekaiShushuDomain,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';
 export {} from './ontology/queries.js';

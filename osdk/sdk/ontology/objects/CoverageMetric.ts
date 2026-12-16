@@ -17,14 +17,18 @@ import type {
 
 export namespace CoverageMetric {
   export type PropertyKeys =
-    | 'assessmentCount'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'eventCount'
     | 'executionMode'
     | 'governanceStatus'
-    | 'snapshotAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'sealedRatio'
+    | 'snapshotTimestamp'
+    | 'totalAssessmentCount'
+    | 'totalEventCount'
     | 'updatedAt'
     | 'validationDigest';
 
@@ -36,9 +40,9 @@ export namespace CoverageMetric {
     /**
      *   property status: active
      *
-     *   display name: 'AssessmentCount'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assessmentCount: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,12 +64,6 @@ export namespace CoverageMetric {
     /**
      *   property status: active
      *
-     *   display name: 'EventCount'
-     */
-    readonly eventCount: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -78,9 +76,39 @@ export namespace CoverageMetric {
     /**
      *   property status: active
      *
-     *   display name: 'SnapshotAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly snapshotAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SealedRatio'
+     */
+    readonly sealedRatio: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SnapshotTimestamp'
+     */
+    readonly snapshotTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalAssessmentCount'
+     */
+    readonly totalAssessmentCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TotalEventCount'
+     */
+    readonly totalEventCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +151,7 @@ export interface CoverageMetric extends $ObjectTypeDefinition {
     strictProps: CoverageMetric.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CoverageMetric';
-    description: 'Aggregate count of records (events and assessments) stored locally on the device.';
+    description: 'Aggregate metric tracking the count and completeness of records within the catalog.';
     displayName: 'Coverage Metric';
     icon: {
       type: 'blueprint';
@@ -132,10 +160,10 @@ export interface CoverageMetric extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       coveredEvents: $ObjectMetadata.Link<HistoricalEvent, true>;
@@ -147,9 +175,9 @@ export interface CoverageMetric extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssessmentCount'
+       *   display name: 'CanonicalTargetId'
        */
-      assessmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -171,12 +199,6 @@ export interface CoverageMetric extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EventCount'
-       */
-      eventCount: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -189,9 +211,39 @@ export interface CoverageMetric extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SnapshotAt'
+       *   display name: 'OntologyVerificationState'
        */
-      snapshotAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SealedRatio'
+       */
+      sealedRatio: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SnapshotTimestamp'
+       */
+      snapshotTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalAssessmentCount'
+       */
+      totalAssessmentCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TotalEventCount'
+       */
+      totalEventCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

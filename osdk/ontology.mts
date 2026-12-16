@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-shinka under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,20 +128,23 @@ export const objHistoricalEvent = defineObject({
   apiName: "HistoricalEvent",
   displayName: "Historical Event",
   pluralDisplayName: "Historical Events",
-  description: "A cataloged historical event entry registered via seedEvent.",
+  description: "A cataloged historical event entry with temporal and descriptive metadata.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     eventTitle: str(),
-    eventDate: str(),
+    eventDate: ts(),
     eventDescription: str(),
-    registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    catalogSource: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -105,24 +152,26 @@ export const objHistoricalEvent = defineObject({
 
 export const objJouchoAssessment = defineObject({
   apiName: "JouchoAssessment",
-  displayName: "Emotional Assessment (Joucho)",
-  pluralDisplayName: "Emotional Assessment (Joucho)s",
-  description: "A sealed, AES-GCM-256 encrypted emotional evaluation record tied to a historical event and its author.",
+  displayName: "Emotional Assessment",
+  pluralDisplayName: "Emotional Assessments",
+  description: "A sealed record capturing an actor's emotional state (joucho) at a given point, encrypted with AES-GCM-256.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    authorDid: str(),
-    recipientDid: str(),
-    encryptedPayload: str(),
-    encryptionSalt: str(),
-    recordedAt: ts(),
+    jouchoLevel: str(),
+    jouchoScore: dbl(),
+    assessmentTimestamp: ts(),
     isSealed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    recipientDid: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,19 +181,23 @@ export const objActorProfile = defineObject({
   apiName: "ActorProfile",
   displayName: "Actor Profile",
   pluralDisplayName: "Actor Profiles",
-  description: "An entity (person or organization) associated with historical events and joucho assessments.",
+  description: "Registered profile of an actor who authors or is subject to joucho assessments.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    actorName: str(),
+    actorDisplayName: str(),
     actorDid: str(),
-    actorRole: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    registrationTimestamp: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -154,19 +207,23 @@ export const objEncryptionKeyBundle = defineObject({
   apiName: "EncryptionKeyBundle",
   displayName: "Encryption Key Bundle",
   pluralDisplayName: "Encryption Key Bundles",
-  description: "The ephemeral, non-extractable key material derived from a passphrase for AES-GCM-256 encryption.",
+  description: "A sealed bundle containing the wrapped encryption key derived from a passphrase via PBKDF2-SHA256.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    wrappedKey: str(),
-    passphraseHash: str(),
+    wrappedKeyMaterial: str(),
+    saltDigest: str(),
+    derivationIterations: int(),
     isLocked: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -176,74 +233,32 @@ export const objCoverageMetric = defineObject({
   apiName: "CoverageMetric",
   displayName: "Coverage Metric",
   pluralDisplayName: "Coverage Metrics",
-  description: "Aggregate count of records (events and assessments) stored locally on the device.",
+  description: "Aggregate metric tracking the count and completeness of records within the catalog.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    eventCount: int(),
-    assessmentCount: int(),
-    snapshotAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    totalEventCount: int(),
+    totalAssessmentCount: int(),
+    sealedRatio: dbl(),
+    snapshotTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkEventHasAssessment = defineLink({
-  apiName: "eventHasAssessment",
-  one: {
-    object: objHistoricalEvent,
-    metadata: {
-      apiName: "assessments",
-      displayName: "assessments",
-      pluralDisplayName: "assessments",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objJouchoAssessment,
-    metadata: {
-      apiName: "event",
-      displayName: "event",
-      pluralDisplayName: "event",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkActorParticipatedInEvent = defineLink({
-  apiName: "actorParticipatedInEvent",
+export const linkActorAuthoredAssessment = defineLink({
+  apiName: "actorAuthoredAssessment",
   one: {
     object: objActorProfile,
-    metadata: {
-      apiName: "events",
-      displayName: "events",
-      pluralDisplayName: "events",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objHistoricalEvent,
-    metadata: {
-      apiName: "actor",
-      displayName: "actor",
-      pluralDisplayName: "actor",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkAssessmentAuthorDid = defineLink({
-  apiName: "assessmentAuthorDid",
-  one: {
-    object: objJouchoAssessment,
     metadata: {
       apiName: "authoredAssessments",
       displayName: "authoredAssessments",
@@ -252,21 +267,44 @@ export const linkAssessmentAuthorDid = defineLink({
     },
   },
   toMany: {
-    object: objActorProfile,
+    object: objJouchoAssessment,
     metadata: {
-      apiName: "actor",
-      displayName: "actor",
-      pluralDisplayName: "actor",
+      apiName: "authoringActor",
+      displayName: "authoringActor",
+      pluralDisplayName: "authoringActor",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAssessmentProtectedBy = defineLink({
-  apiName: "assessmentProtectedBy",
+export const linkAssessmentForEvent = defineLink({
+  apiName: "assessmentForEvent",
   one: {
     object: objJouchoAssessment,
+    metadata: {
+      apiName: "relatedEvents",
+      displayName: "relatedEvents",
+      pluralDisplayName: "relatedEvents",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHistoricalEvent,
+    metadata: {
+      apiName: "subjectEvent",
+      displayName: "subjectEvent",
+      pluralDisplayName: "subjectEvent",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkKeyBundleProtectsAssessment = defineLink({
+  apiName: "keyBundleProtectsAssessment",
+  one: {
+    object: objEncryptionKeyBundle,
     metadata: {
       apiName: "protectedAssessments",
       displayName: "protectedAssessments",
@@ -275,19 +313,42 @@ export const linkAssessmentProtectedBy = defineLink({
     },
   },
   toMany: {
-    object: objEncryptionKeyBundle,
+    object: objJouchoAssessment,
     metadata: {
-      apiName: "keyBundle",
-      displayName: "keyBundle",
-      pluralDisplayName: "keyBundle",
+      apiName: "protectingBundle",
+      displayName: "protectingBundle",
+      pluralDisplayName: "protectingBundle",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkCoverageCoversEvents = defineLink({
-  apiName: "coverageCoversEvents",
+export const linkActorSubjectOfAssessment = defineLink({
+  apiName: "actorSubjectOfAssessment",
+  one: {
+    object: objActorProfile,
+    metadata: {
+      apiName: "subjectAssessments",
+      displayName: "subjectAssessments",
+      pluralDisplayName: "subjectAssessments",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objJouchoAssessment,
+    metadata: {
+      apiName: "subjectActor",
+      displayName: "subjectActor",
+      pluralDisplayName: "subjectActor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCoverageSnapshotOfEvents = defineLink({
+  apiName: "coverageSnapshotOfEvents",
   one: {
     object: objCoverageMetric,
     metadata: {
@@ -300,26 +361,72 @@ export const linkCoverageCoversEvents = defineLink({
   toMany: {
     object: objHistoricalEvent,
     metadata: {
-      apiName: "coverage",
-      displayName: "coverage",
-      pluralDisplayName: "coverage",
+      apiName: "snapshotMetric",
+      displayName: "snapshotMetric",
+      pluralDisplayName: "snapshotMetric",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const actionSeedHistoricalEvent = defineCreateObjectAction({
-  objectType: objHistoricalEvent,
-  apiName: "seed-historical-event",
-  displayName: "Register Historical Event",
-  description: "Registers a new historical event entry into the local catalog.",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "shinkaHistoricalCatalogToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "shinkaHistoricalCatalogGovernedRecords",
+      displayName: "shinkaHistoricalCatalogGovernedRecords",
+      pluralDisplayName: "shinkaHistoricalCatalogGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHistoricalEvent,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "shinkaHistoricalCatalogToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "shinkaHistoricalCatalogDomainItems",
+      displayName: "shinkaHistoricalCatalogDomainItems",
+      pluralDisplayName: "shinkaHistoricalCatalogDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHistoricalEvent,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterActorProfile = defineCreateObjectAction({
+  objectType: objActorProfile,
+  apiName: "register-actor-profile",
+  displayName: "Register Actor Profile",
+  description: "Registers a new actor profile with display name and DID for use in joucho assessments.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    eventTitle: reqStr(),
-    eventDate: reqStr(),
-    eventDescription: reqStr(),
+    actorDisplayName: reqStr(),
+    actorDid: reqStr(),
+    registrationTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -331,14 +438,14 @@ export const actionSeedHistoricalEvent = defineCreateObjectAction({
 export const actionRecordJouchoAssessment = defineCreateObjectAction({
   objectType: objJouchoAssessment,
   apiName: "record-joucho-assessment",
-  displayName: "Record Emotional Assessment",
-  description: "Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.",
+  displayName: "Record Joucho Assessment",
+  description: "Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    authorDid: reqStr(),
-    recipientDid: reqStr(),
-    encryptedPayload: reqStr(),
+    jouchoLevel: reqStr(),
+    jouchoScore: reqDbl(),
+    assessmentTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -351,13 +458,13 @@ export const actionDeriveEncryptionKey = defineCreateObjectAction({
   objectType: objEncryptionKeyBundle,
   apiName: "derive-encryption-key",
   displayName: "Derive Encryption Key",
-  description: "Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.",
+  description: "Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    wrappedKey: reqStr(),
-    passphraseHash: reqStr(),
-    isLocked: reqBool(),
+    wrappedKeyMaterial: reqStr(),
+    saltDigest: reqStr(),
+    derivationIterations: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -370,13 +477,13 @@ export const actionLockEncryptionKey = defineCreateObjectAction({
   objectType: objEncryptionKeyBundle,
   apiName: "lock-encryption-key",
   displayName: "Lock Encryption Key",
-  description: "Clears the non-extractable key from memory, making sealed assessments unreadable until re-derived.",
+  description: "Marks the encryption key bundle as locked, clearing the in-memory non-extractable key. The key cannot be recovered without the original passphrase.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    wrappedKey: reqStr(),
-    passphraseHash: reqStr(),
-    isLocked: reqBool(),
+    wrappedKeyMaterial: reqStr(),
+    saltDigest: reqStr(),
+    derivationIterations: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -385,17 +492,36 @@ export const actionLockEncryptionKey = defineCreateObjectAction({
   },
 });
 
-export const actionRegisterActorProfile = defineCreateObjectAction({
-  objectType: objActorProfile,
-  apiName: "register-actor-profile",
-  displayName: "Register Actor Profile",
-  description: "Registers a new actor (person or organization) into the local catalog.",
+export const actionSeedHistoricalEvent = defineCreateObjectAction({
+  objectType: objHistoricalEvent,
+  apiName: "seed-historical-event",
+  displayName: "Seed Historical Event",
+  description: "Registers a new historical event entry into the catalog with title, date, and description.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    actorName: reqStr(),
-    actorDid: reqStr(),
-    actorRole: reqStr(),
+    eventTitle: reqStr(),
+    eventDate: reqTs(),
+    eventDescription: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionCaptureCoverageSnapshot = defineCreateObjectAction({
+  objectType: objCoverageMetric,
+  apiName: "capture-coverage-snapshot",
+  displayName: "Capture Coverage Snapshot",
+  description: "Records an aggregate snapshot of event and assessment counts including the sealed ratio.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    totalEventCount: reqInt(),
+    totalAssessmentCount: reqInt(),
+    sealedRatio: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

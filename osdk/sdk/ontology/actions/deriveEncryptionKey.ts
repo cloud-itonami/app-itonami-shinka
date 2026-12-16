@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deriveEncryptionKey {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    derivationIterations: {
+      displayName: 'DerivationIterations';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -44,11 +56,23 @@ export namespace deriveEncryptionKey {
     isLocked: {
       displayName: 'IsLocked';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    passphraseHash: {
-      displayName: 'PassphraseHash';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    saltDigest: {
+      displayName: 'SaltDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,8 +89,8 @@ export namespace deriveEncryptionKey {
       nullable: false;
       type: 'string';
     };
-    wrappedKey: {
-      displayName: 'WrappedKey';
+    wrappedKeyMaterial: {
+      displayName: 'WrappedKeyMaterial';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -74,10 +98,14 @@ export namespace deriveEncryptionKey {
   };
 
   /**
-   * Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.
+   * Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly derivationIterations: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -87,21 +115,25 @@ export namespace deriveEncryptionKey {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isLocked: ActionParam.PrimitiveType<'boolean'>;
+    readonly isLocked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly passphraseHash: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly saltDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
-    readonly wrappedKey: ActionParam.PrimitiveType<'string'>;
+    readonly wrappedKeyMaterial: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.
+     * Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deriveEncryptionKey.Params,
@@ -116,27 +148,31 @@ export namespace deriveEncryptionKey {
 }
 
 /**
- * Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.
+ * Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} derivationIterations
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isLocked
- * @param {ActionParam.PrimitiveType<"string">} passphraseHash
+ * @param {ActionParam.PrimitiveType<"boolean">} [isLocked]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} saltDigest
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} wrappedKey
+ * @param {ActionParam.PrimitiveType<"string">} wrappedKeyMaterial
  */
 export interface deriveEncryptionKey extends ActionDefinition<deriveEncryptionKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deriveEncryptionKey';
-    description: 'Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.';
+    description: 'Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.';
     displayName: 'Derive Encryption Key';
     modifiedEntities: {
       EncryptionKeyBundle: {

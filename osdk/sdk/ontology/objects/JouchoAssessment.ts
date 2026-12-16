@@ -1,8 +1,8 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HistoricalEvent } from './HistoricalEvent.js';
 import type { ActorProfile } from './ActorProfile.js';
+import type { HistoricalEvent } from './HistoricalEvent.js';
 import type { EncryptionKeyBundle } from './EncryptionKeyBundle.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,33 +19,42 @@ import type {
 
 export namespace JouchoAssessment {
   export type PropertyKeys =
-    | 'authorDid'
+    | 'assessmentTimestamp'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'encryptedPayload'
-    | 'encryptionSalt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isSealed'
+    | 'jouchoLevel'
+    | 'jouchoScore'
+    | 'ontologyVerificationState'
     | 'recipientDid'
-    | 'recordedAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly authoredAssessments: ActorProfile.ObjectSet;
-    readonly event: $SingleLinkAccessor<HistoricalEvent>;
-    readonly protectedAssessments: EncryptionKeyBundle.ObjectSet;
+    readonly authoringActor: $SingleLinkAccessor<ActorProfile>;
+    readonly protectingBundle: $SingleLinkAccessor<EncryptionKeyBundle>;
+    readonly relatedEvents: HistoricalEvent.ObjectSet;
+    readonly subjectActor: $SingleLinkAccessor<ActorProfile>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthorDid'
+     *   display name: 'AssessmentTimestamp'
      */
-    readonly authorDid: $PropType['string'] | undefined;
+    readonly assessmentTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -58,18 +67,6 @@ export namespace JouchoAssessment {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EncryptedPayload'
-     */
-    readonly encryptedPayload: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EncryptionSalt'
-     */
-    readonly encryptionSalt: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -97,15 +94,33 @@ export namespace JouchoAssessment {
     /**
      *   property status: active
      *
+     *   display name: 'JouchoLevel'
+     */
+    readonly jouchoLevel: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'JouchoScore'
+     */
+    readonly jouchoScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RecipientDid'
      */
     readonly recipientDid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RecordedAt'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly recordedAt: $PropType['timestamp'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,8 +163,8 @@ export interface JouchoAssessment extends $ObjectTypeDefinition {
     strictProps: JouchoAssessment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'JouchoAssessment';
-    description: 'A sealed, AES-GCM-256 encrypted emotional evaluation record tied to a historical event and its author.';
-    displayName: 'Emotional Assessment (Joucho)';
+    description: "A sealed record capturing an actor's emotional state (joucho) at a given point, encrypted with AES-GCM-256.";
+    displayName: 'Emotional Assessment';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -157,15 +172,16 @@ export interface JouchoAssessment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      authoredAssessments: $ObjectMetadata.Link<ActorProfile, true>;
-      event: $ObjectMetadata.Link<HistoricalEvent, false>;
-      protectedAssessments: $ObjectMetadata.Link<EncryptionKeyBundle, true>;
+      authoringActor: $ObjectMetadata.Link<ActorProfile, false>;
+      protectingBundle: $ObjectMetadata.Link<EncryptionKeyBundle, false>;
+      relatedEvents: $ObjectMetadata.Link<HistoricalEvent, true>;
+      subjectActor: $ObjectMetadata.Link<ActorProfile, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +190,15 @@ export interface JouchoAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthorDid'
+       *   display name: 'AssessmentTimestamp'
        */
-      authorDid: $PropertyDef<'string', 'nullable', 'single'>;
+      assessmentTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,18 +211,6 @@ export interface JouchoAssessment extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EncryptedPayload'
-       */
-      encryptedPayload: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EncryptionSalt'
-       */
-      encryptionSalt: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -228,15 +238,33 @@ export interface JouchoAssessment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'JouchoLevel'
+       */
+      jouchoLevel: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'JouchoScore'
+       */
+      jouchoScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RecipientDid'
        */
       recipientDid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RecordedAt'
+       *   display name: 'RepositoryAnchorId'
        */
-      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

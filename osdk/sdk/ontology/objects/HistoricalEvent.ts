@@ -2,8 +2,9 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { JouchoAssessment } from './JouchoAssessment.js';
-import type { ActorProfile } from './ActorProfile.js';
 import type { CoverageMetric } from './CoverageMetric.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +20,8 @@ import type {
 
 export namespace HistoricalEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'catalogSource'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -27,17 +30,31 @@ export namespace HistoricalEvent {
     | 'eventTitle'
     | 'executionMode'
     | 'governanceStatus'
-    | 'registeredAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actor: $SingleLinkAccessor<ActorProfile>;
-    readonly assessments: JouchoAssessment.ObjectSet;
-    readonly coverage: $SingleLinkAccessor<CoverageMetric>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly snapshotMetric: $SingleLinkAccessor<CoverageMetric>;
+    readonly subjectEvent: $SingleLinkAccessor<JouchoAssessment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CatalogSource'
+     */
+    readonly catalogSource: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -61,7 +78,7 @@ export namespace HistoricalEvent {
      *
      *   display name: 'EventDate'
      */
-    readonly eventDate: $PropType['string'] | undefined;
+    readonly eventDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +106,15 @@ export namespace HistoricalEvent {
     /**
      *   property status: active
      *
-     *   display name: 'RegisteredAt'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly registeredAt: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -134,7 +157,7 @@ export interface HistoricalEvent extends $ObjectTypeDefinition {
     strictProps: HistoricalEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HistoricalEvent';
-    description: 'A cataloged historical event entry registered via seedEvent.';
+    description: 'A cataloged historical event entry with temporal and descriptive metadata.';
     displayName: 'Historical Event';
     icon: {
       type: 'blueprint';
@@ -143,20 +166,33 @@ export interface HistoricalEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actor: $ObjectMetadata.Link<ActorProfile, false>;
-      assessments: $ObjectMetadata.Link<JouchoAssessment, true>;
-      coverage: $ObjectMetadata.Link<CoverageMetric, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      snapshotMetric: $ObjectMetadata.Link<CoverageMetric, false>;
+      subjectEvent: $ObjectMetadata.Link<JouchoAssessment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CatalogSource'
+       */
+      catalogSource: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,7 +216,7 @@ export interface HistoricalEvent extends $ObjectTypeDefinition {
        *
        *   display name: 'EventDate'
        */
-      eventDate: $PropertyDef<'string', 'nullable', 'single'>;
+      eventDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -208,9 +244,15 @@ export interface HistoricalEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RegisteredAt'
+       *   display name: 'OntologyVerificationState'
        */
-      registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

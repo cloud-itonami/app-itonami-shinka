@@ -17,28 +17,44 @@ import type {
 
 export namespace EncryptionKeyBundle {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'derivationIterations'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isLocked'
-    | 'passphraseHash'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'saltDigest'
     | 'updatedAt'
     | 'validationDigest'
-    | 'wrappedKey';
+    | 'wrappedKeyMaterial';
 
   export interface Links {
-    readonly keyBundle: $SingleLinkAccessor<JouchoAssessment>;
+    readonly protectedAssessments: JouchoAssessment.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DerivationIterations'
+     */
+    readonly derivationIterations: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -72,9 +88,21 @@ export namespace EncryptionKeyBundle {
     /**
      *   property status: active
      *
-     *   display name: 'PassphraseHash'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly passphraseHash: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SaltDigest'
+     */
+    readonly saltDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -90,9 +118,9 @@ export namespace EncryptionKeyBundle {
     /**
      *   property status: active
      *
-     *   display name: 'WrappedKey'
+     *   display name: 'WrappedKeyMaterial'
      */
-    readonly wrappedKey: $PropType['string'] | undefined;
+    readonly wrappedKeyMaterial: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -123,7 +151,7 @@ export interface EncryptionKeyBundle extends $ObjectTypeDefinition {
     strictProps: EncryptionKeyBundle.StrictProps;
     requiredProps: 'entityId';
     apiName: 'EncryptionKeyBundle';
-    description: 'The ephemeral, non-extractable key material derived from a passphrase for AES-GCM-256 encryption.';
+    description: 'A sealed bundle containing the wrapped encryption key derived from a passphrase via PBKDF2-SHA256.';
     displayName: 'Encryption Key Bundle';
     icon: {
       type: 'blueprint';
@@ -132,13 +160,13 @@ export interface EncryptionKeyBundle extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      keyBundle: $ObjectMetadata.Link<JouchoAssessment, false>;
+      protectedAssessments: $ObjectMetadata.Link<JouchoAssessment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +175,21 @@ export interface EncryptionKeyBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DerivationIterations'
+       */
+      derivationIterations: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,9 +223,21 @@ export interface EncryptionKeyBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'PassphraseHash'
+       *   display name: 'OntologyVerificationState'
        */
-      passphraseHash: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SaltDigest'
+       */
+      saltDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -201,9 +253,9 @@ export interface EncryptionKeyBundle extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WrappedKey'
+       *   display name: 'WrappedKeyMaterial'
        */
-      wrappedKey: $PropertyDef<'string', 'nullable', 'single'>;
+      wrappedKeyMaterial: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.EncryptionKeyBundle';
     status: 'ACTIVE';

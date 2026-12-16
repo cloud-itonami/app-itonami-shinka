@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { HistoricalEvent } from './HistoricalEvent.js';
 import type { JouchoAssessment } from './JouchoAssessment.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,19 +18,23 @@ import type {
 export namespace ActorProfile {
   export type PropertyKeys =
     | 'actorDid'
-    | 'actorName'
-    | 'actorRole'
+    | 'actorDisplayName'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'registrationTimestamp'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly actor: $SingleLinkAccessor<JouchoAssessment>;
-    readonly events: HistoricalEvent.ObjectSet;
+    readonly authoredAssessments: JouchoAssessment.ObjectSet;
+    readonly subjectAssessments: JouchoAssessment.ObjectSet;
   }
 
   export interface Props {
@@ -44,15 +47,15 @@ export namespace ActorProfile {
     /**
      *   property status: active
      *
-     *   display name: 'ActorName'
+     *   display name: 'ActorDisplayName'
      */
-    readonly actorName: $PropType['string'] | undefined;
+    readonly actorDisplayName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ActorRole'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly actorRole: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +86,30 @@ export namespace ActorProfile {
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'IsActive'
+     */
+    readonly isActive: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationTimestamp'
+     */
+    readonly registrationTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +152,7 @@ export interface ActorProfile extends $ObjectTypeDefinition {
     strictProps: ActorProfile.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ActorProfile';
-    description: 'An entity (person or organization) associated with historical events and joucho assessments.';
+    description: 'Registered profile of an actor who authors or is subject to joucho assessments.';
     displayName: 'Actor Profile';
     icon: {
       type: 'blueprint';
@@ -134,14 +161,14 @@ export interface ActorProfile extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      actor: $ObjectMetadata.Link<JouchoAssessment, false>;
-      events: $ObjectMetadata.Link<HistoricalEvent, true>;
+      authoredAssessments: $ObjectMetadata.Link<JouchoAssessment, true>;
+      subjectAssessments: $ObjectMetadata.Link<JouchoAssessment, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -156,15 +183,15 @@ export interface ActorProfile extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ActorName'
+       *   display name: 'ActorDisplayName'
        */
-      actorName: $PropertyDef<'string', 'nullable', 'single'>;
+      actorDisplayName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ActorRole'
+       *   display name: 'CanonicalTargetId'
        */
-      actorRole: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -195,6 +222,30 @@ export interface ActorProfile extends $ObjectTypeDefinition {
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'IsActive'
+       */
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationTimestamp'
+       */
+      registrationTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

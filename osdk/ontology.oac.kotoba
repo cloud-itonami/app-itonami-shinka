@@ -6,103 +6,128 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-shinka")
   (:iri-base "https://itonami.cloud/ns/shinka-historical-catalog#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :shinka-historical-catalog/HistoricalEvent
     (:extends [:kotoba/Resource])
-    (:implements [:shinka-historical-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :shinka-historical-catalog/entityId)
-    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/eventTitle :shinka-historical-catalog/eventDate :shinka-historical-catalog/eventDescription :shinka-historical-catalog/registeredAt])
-    (:invariant "A JouchoAssessment must have isSealed=true, a non-empty encryptedPayload, and its authorDid and recipientDid must be bound as AES-GCM additi")
-    (:meaning "Enforces that joucho assessments are always stored as AES-GCM-256 encrypted sealed records with AAD-bound author and recipient DIDs."))
+    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/eventTitle :shinka-historical-catalog/eventDate :shinka-historical-catalog/eventDescription :shinka-historical-catalog/catalogSource])
+    (:invariant "A sealed JouchoAssessment must never transition to unsealed state; the wrapped key material must only be decryptable via PBKDF2-SHA256 deriv")
+    (:meaning "Enforces that joucho assessments are immutable once sealed and that decryption requires the original passphrase-derived key."))
 
   (class :shinka-historical-catalog/JouchoAssessment
     (:extends [:kotoba/Resource])
-    (:implements [:shinka-historical-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :shinka-historical-catalog/entityId)
-    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/authorDid :shinka-historical-catalog/recipientDid :shinka-historical-catalog/encryptedPayload :shinka-historical-catalog/encryptionSalt :shinka-historical-catalog/recordedAt :shinka-historical-catalog/isSealed])
-    (:invariant "An EncryptionKeyBundle must be isLocked=true when the app is closed or the user explicitly locks it; the passphrase and unwrapped key must n")
-    (:meaning "Manages the ephemeral lifecycle of encryption keys derived from passphrases."))
+    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/jouchoLevel :shinka-historical-catalog/jouchoScore :shinka-historical-catalog/assessmentTimestamp :shinka-historical-catalog/isSealed :shinka-historical-catalog/recipientDid])
+    (:invariant "The authoring DID and recipient DID are bound as AES-GCM additional authenticated data; any tampering with these fields causes decryption fa")
+    (:meaning "Guarantees that only the authoring actor and explicitly listed recipients (by DID) can decrypt a joucho assessment."))
 
   (class :shinka-historical-catalog/ActorProfile
     (:extends [:kotoba/Resource])
-    (:implements [:shinka-historical-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :shinka-historical-catalog/entityId)
-    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/actorName :shinka-historical-catalog/actorDid :shinka-historical-catalog/actorRole])
-    (:invariant "A JouchoAssessment is readable only if the requesting DID matches authorDid or is explicitly listed in recipientDid; no key transfer is perf")
-    (:meaning "Enforces that only the author or an explicitly listed recipient DID can access a sealed assessment."))
+    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/actorDisplayName :shinka-historical-catalog/actorDid :shinka-historical-catalog/registrationTimestamp :shinka-historical-catalog/isActive])
+    (:invariant "The unwrapped encryption key and the source passphrase must never be stored; the key exists only in memory as non-extractable and is destroy")
+    (:meaning "Manages the lifecycle of encryption keys from derivation through locking, ensuring no plaintext key or passphrase is persisted."))
 
   (class :shinka-historical-catalog/EncryptionKeyBundle
     (:extends [:kotoba/Resource])
-    (:implements [:shinka-historical-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :shinka-historical-catalog/entityId)
-    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/wrappedKey :shinka-historical-catalog/passphraseHash :shinka-historical-catalog/isLocked])
-    (:invariant "All HistoricalEvent, JouchoAssessment, ActorProfile, and EncryptionKeyBundle records must be stored exclusively in localStorage under key it")
-    (:meaning "Guarantees that all records remain on-device with no external network communication."))
+    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/wrappedKeyMaterial :shinka-historical-catalog/saltDigest :shinka-historical-catalog/derivationIterations :shinka-historical-catalog/isLocked])
+    (:invariant "Every JouchoAssessment must reference exactly one HistoricalEvent; deletion of a HistoricalEvent must cascade or explicitly block dependent")
+    (:meaning "Ensures historical event records maintain referential integrity and are not orphaned from their assessments."))
 
   (class :shinka-historical-catalog/CoverageMetric
     (:extends [:kotoba/Resource])
-    (:implements [:shinka-historical-catalog/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :shinka-historical-catalog/entityId)
-    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/eventCount :shinka-historical-catalog/assessmentCount :shinka-historical-catalog/snapshotAt])
-    (:invariant "A CoverageMetric snapshot must have eventCount >= 0 and assessmentCount >= 0, and both must equal the actual count of corresponding records")
-    (:meaning "Ensures coverage metrics accurately reflect the count of locally stored records."))
+    (:required [:shinka-historical-catalog/entityId :shinka-historical-catalog/totalEventCount :shinka-historical-catalog/totalAssessmentCount :shinka-historical-catalog/sealedRatio :shinka-historical-catalog/snapshotTimestamp])
+    (:invariant "An ActorProfile must exist with isActive=true before any JouchoAssessment can be created referencing that actor's DID.")
+    (:meaning "Validates that only registered and active actors can author or be subject to joucho assessments."))
 
-  (relation :shinka-historical-catalog/eventHasAssessment
-    (:from :shinka-historical-catalog/HistoricalEvent)
+  (relation :shinka-historical-catalog/actorAuthoredAssessment
+    (:from :shinka-historical-catalog/ActorProfile)
     (:to :shinka-historical-catalog/JouchoAssessment)
     (:foreign-key :shinka-historical-catalog/entityId))
 
-  (relation :shinka-historical-catalog/actorParticipatedInEvent
-    (:from :shinka-historical-catalog/ActorProfile)
+  (relation :shinka-historical-catalog/assessmentForEvent
+    (:from :shinka-historical-catalog/JouchoAssessment)
     (:to :shinka-historical-catalog/HistoricalEvent)
     (:foreign-key :shinka-historical-catalog/entityId))
 
-  (relation :shinka-historical-catalog/assessmentAuthorDid
-    (:from :shinka-historical-catalog/JouchoAssessment)
-    (:to :shinka-historical-catalog/ActorProfile)
+  (relation :shinka-historical-catalog/keyBundleProtectsAssessment
+    (:from :shinka-historical-catalog/EncryptionKeyBundle)
+    (:to :shinka-historical-catalog/JouchoAssessment)
     (:foreign-key :shinka-historical-catalog/entityId))
 
-  (relation :shinka-historical-catalog/assessmentProtectedBy
-    (:from :shinka-historical-catalog/JouchoAssessment)
-    (:to :shinka-historical-catalog/EncryptionKeyBundle)
+  (relation :shinka-historical-catalog/actorSubjectOfAssessment
+    (:from :shinka-historical-catalog/ActorProfile)
+    (:to :shinka-historical-catalog/JouchoAssessment)
     (:foreign-key :shinka-historical-catalog/entityId))
 
-  (relation :shinka-historical-catalog/coverageCoversEvents
+  (relation :shinka-historical-catalog/coverageSnapshotOfEvents
     (:from :shinka-historical-catalog/CoverageMetric)
     (:to :shinka-historical-catalog/HistoricalEvent)
     (:foreign-key :shinka-historical-catalog/entityId))
 
-  (action :shinka-historical-catalog/seed-historical-event
-    (:target :shinka-historical-catalog/HistoricalEvent)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Registers a new historical event entry into the local catalog."))
+  (cross-relation :shinka-historical-catalog/shinkaHistoricalCatalogToRepositoryAnchor
+    (:from :shinka-historical-catalog/HistoricalEvent)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :shinka-historical-catalog/repositoryAnchorId))
 
-  (action :shinka-historical-catalog/record-joucho-assessment
-    (:target :shinka-historical-catalog/JouchoAssessment)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author."))
-
-  (action :shinka-historical-catalog/derive-encryption-key
-    (:target :shinka-historical-catalog/EncryptionKeyBundle)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage."))
-
-  (action :shinka-historical-catalog/lock-encryption-key
-    (:target :shinka-historical-catalog/EncryptionKeyBundle)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Clears the non-extractable key from memory, making sealed assessments unreadable until re-derived."))
+  (cross-relation :shinka-historical-catalog/shinkaHistoricalCatalogToCanonicalParent
+    (:from :shinka-historical-catalog/HistoricalEvent)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :shinka-historical-catalog/canonicalTargetId))
 
   (action :shinka-historical-catalog/register-actor-profile
     (:target :shinka-historical-catalog/ActorProfile)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new actor (person or organization) into the local catalog."))
+    (:meaning "Registers a new actor profile with display name and DID for use in joucho assessments."))
+
+  (action :shinka-historical-catalog/record-joucho-assessment
+    (:target :shinka-historical-catalog/JouchoAssessment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD."))
+
+  (action :shinka-historical-catalog/derive-encryption-key
+    (:target :shinka-historical-catalog/EncryptionKeyBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle."))
+
+  (action :shinka-historical-catalog/lock-encryption-key
+    (:target :shinka-historical-catalog/EncryptionKeyBundle)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks the encryption key bundle as locked, clearing the in-memory non-extractable key. The key cannot be recovered without the original passphrase."))
+
+  (action :shinka-historical-catalog/seed-historical-event
+    (:target :shinka-historical-catalog/HistoricalEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new historical event entry into the catalog with title, date, and description."))
+
+  (action :shinka-historical-catalog/capture-coverage-snapshot
+    (:target :shinka-historical-catalog/CoverageMetric)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records an aggregate snapshot of event and assessment counts including the sealed ratio."))
 
 )
