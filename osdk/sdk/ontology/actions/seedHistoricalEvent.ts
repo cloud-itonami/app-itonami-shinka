@@ -11,6 +11,18 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace seedHistoricalEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    catalogSource: {
+      displayName: 'CatalogSource';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -33,7 +45,7 @@ export namespace seedHistoricalEvent {
       displayName: 'EventDate';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     eventDescription: {
       displayName: 'EventDescription';
@@ -59,11 +71,17 @@ export namespace seedHistoricalEvent {
       nullable: false;
       type: 'string';
     };
-    registeredAt: {
-      displayName: 'RegisteredAt';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,16 +98,20 @@ export namespace seedHistoricalEvent {
   };
 
   /**
-   * Registers a new historical event entry into the local catalog.
+   * Registers a new historical event entry into the catalog with title, date, and description.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly catalogSource?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
-    readonly eventDate: ActionParam.PrimitiveType<'string'>;
+    readonly eventDate: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly eventDescription: ActionParam.PrimitiveType<'string'>;
 
@@ -99,7 +121,9 @@ export namespace seedHistoricalEvent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly registeredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace seedHistoricalEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new historical event entry into the local catalog.
+     * Registers a new historical event entry into the catalog with title, date, and description.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: seedHistoricalEvent.Params,
@@ -124,29 +148,32 @@ export namespace seedHistoricalEvent {
 }
 
 /**
- * Registers a new historical event entry into the local catalog.
+ * Registers a new historical event entry into the catalog with title, date, and description.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"string">} [catalogSource]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
- * @param {ActionParam.PrimitiveType<"string">} eventDate
+ * @param {ActionParam.PrimitiveType<"timestamp">} eventDate
  * @param {ActionParam.PrimitiveType<"string">} eventDescription
  * @param {ActionParam.PrimitiveType<"string">} eventTitle
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [registeredAt]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface seedHistoricalEvent extends ActionDefinition<seedHistoricalEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'seedHistoricalEvent';
-    description: 'Registers a new historical event entry into the local catalog.';
-    displayName: 'Register Historical Event';
+    description: 'Registers a new historical event entry into the catalog with title, date, and description.';
+    displayName: 'Seed Historical Event';
     modifiedEntities: {
       HistoricalEvent: {
         created: true;

@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordJouchoAssessment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authorDid: {
-      displayName: 'AuthorDid';
+    assessmentTimestamp: {
+      displayName: 'AssessmentTimestamp';
       multiplicity: false;
       nullable: false;
+      type: 'timestamp';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -28,18 +34,6 @@ export namespace recordJouchoAssessment {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    encryptedPayload: {
-      displayName: 'EncryptedPayload';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    encryptionSalt: {
-      displayName: 'EncryptionSalt';
-      multiplicity: false;
-      nullable: true;
-      type: 'string';
     };
     entityId: {
       displayName: 'EntityId';
@@ -65,17 +59,35 @@ export namespace recordJouchoAssessment {
       nullable: true;
       type: 'boolean';
     };
-    recipientDid: {
-      displayName: 'RecipientDid';
+    jouchoLevel: {
+      displayName: 'JouchoLevel';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    recordedAt: {
-      displayName: 'RecordedAt';
+    jouchoScore: {
+      displayName: 'JouchoScore';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'string';
+    };
+    recipientDid: {
+      displayName: 'RecipientDid';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,18 +104,16 @@ export namespace recordJouchoAssessment {
   };
 
   /**
-   * Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.
+   * Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.
    */
   export interface Params {
-    readonly authorDid: ActionParam.PrimitiveType<'string'>;
+    readonly assessmentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly encryptedPayload: ActionParam.PrimitiveType<'string'>;
-
-    readonly encryptionSalt?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -113,9 +123,15 @@ export namespace recordJouchoAssessment {
 
     readonly isSealed?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly recipientDid: ActionParam.PrimitiveType<'string'>;
+    readonly jouchoLevel: ActionParam.PrimitiveType<'string'>;
 
-    readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly jouchoScore: ActionParam.PrimitiveType<'double'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recipientDid?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace recordJouchoAssessment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.
+     * Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordJouchoAssessment.Params,
@@ -140,31 +156,33 @@ export namespace recordJouchoAssessment {
 }
 
 /**
- * Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.
+ * Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authorDid
+ * @param {ActionParam.PrimitiveType<"timestamp">} assessmentTimestamp
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"string">} encryptedPayload
- * @param {ActionParam.PrimitiveType<"string">} [encryptionSalt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isSealed]
- * @param {ActionParam.PrimitiveType<"string">} recipientDid
- * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"string">} jouchoLevel
+ * @param {ActionParam.PrimitiveType<"double">} jouchoScore
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [recipientDid]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordJouchoAssessment extends ActionDefinition<recordJouchoAssessment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordJouchoAssessment';
-    description: 'Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.';
-    displayName: 'Record Emotional Assessment';
+    description: 'Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.';
+    displayName: 'Record Joucho Assessment';
     modifiedEntities: {
       JouchoAssessment: {
         created: true;

@@ -1,16 +1,25 @@
 {
   "actionTypes": {
-    "derive-encryption-key": {
-      "apiName": "derive-encryption-key",
-      "description": "Derives a PBKDF2-SHA256 key from a passphrase and wraps the encryption key for sealed storage.",
-      "displayName": "Derive Encryption Key",
+    "capture-coverage-snapshot": {
+      "apiName": "capture-coverage-snapshot",
+      "description": "Records an aggregate snapshot of event and assessment counts including the sealed ratio.",
+      "displayName": "Capture Coverage Snapshot",
       "operations": [
         {
-          "objectTypeApiName": "EncryptionKeyBundle",
+          "objectTypeApiName": "CoverageMetric",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -100,21 +109,233 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sealedRatio": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "SealedRatio",
+          "required": true,
+          "typeClasses": []
+        },
+        "snapshotTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SnapshotTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "totalAssessmentCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalAssessmentCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "totalEventCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "TotalEventCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.capture-coverage-snapshot",
+      "status": "ACTIVE"
+    },
+    "derive-encryption-key": {
+      "apiName": "derive-encryption-key",
+      "description": "Derives a non-extractable encryption key from a passphrase using PBKDF2-SHA256 with 600000 iterations and a random salt, then wraps it into a key bundle.",
+      "displayName": "Derive Encryption Key",
+      "operations": [
+        {
+          "objectTypeApiName": "EncryptionKeyBundle",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "derivationIterations": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DerivationIterations",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
         "isLocked": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
           "displayName": "IsLocked",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "passphraseHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PassphraseHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "saltDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SaltDigest",
           "required": true,
           "typeClasses": []
         },
@@ -136,12 +357,12 @@
           "required": true,
           "typeClasses": []
         },
-        "wrappedKey": {
+        "wrappedKeyMaterial": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WrappedKey",
+          "displayName": "WrappedKeyMaterial",
           "required": true,
           "typeClasses": []
         }
@@ -151,7 +372,7 @@
     },
     "lock-encryption-key": {
       "apiName": "lock-encryption-key",
-      "description": "Clears the non-extractable key from memory, making sealed assessments unreadable until re-derived.",
+      "description": "Marks the encryption key bundle as locked, clearing the in-memory non-extractable key. The key cannot be recovered without the original passphrase.",
       "displayName": "Lock Encryption Key",
       "operations": [
         {
@@ -160,12 +381,30 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "derivationIterations": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DerivationIterations",
           "required": true,
           "typeClasses": []
         },
@@ -255,15 +494,33 @@
           },
           "description": "",
           "displayName": "IsLocked",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "passphraseHash": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "PassphraseHash",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "saltDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SaltDigest",
           "required": true,
           "typeClasses": []
         },
@@ -285,12 +542,12 @@
           "required": true,
           "typeClasses": []
         },
-        "wrappedKey": {
+        "wrappedKeyMaterial": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "WrappedKey",
+          "displayName": "WrappedKeyMaterial",
           "required": true,
           "typeClasses": []
         }
@@ -300,8 +557,8 @@
     },
     "record-joucho-assessment": {
       "apiName": "record-joucho-assessment",
-      "description": "Records a sealed, AES-GCM-256 encrypted emotional assessment tied to an event and author.",
-      "displayName": "Record Emotional Assessment",
+      "description": "Creates a sealed joucho assessment record encrypted with AES-GCM-256, binding author and recipient DIDs as AAD.",
+      "displayName": "Record Joucho Assessment",
       "operations": [
         {
           "objectTypeApiName": "JouchoAssessment",
@@ -309,13 +566,22 @@
         }
       ],
       "parameters": {
-        "authorDid": {
+        "assessmentTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "AssessmentTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthorDid",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -334,24 +600,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "encryptedPayload": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EncryptedPayload",
-          "required": true,
-          "typeClasses": []
-        },
-        "encryptionSalt": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EncryptionSalt",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -434,21 +682,48 @@
           "required": false,
           "typeClasses": []
         },
+        "jouchoLevel": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "JouchoLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "jouchoScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "JouchoScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "recipientDid": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "RecipientDid",
-          "required": true,
+          "required": false,
           "typeClasses": []
         },
-        "recordedAt": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RecordedAt",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -476,7 +751,7 @@
     },
     "register-actor-profile": {
       "apiName": "register-actor-profile",
-      "description": "Registers a new actor (person or organization) into the local catalog.",
+      "description": "Registers a new actor profile with display name and DID for use in joucho assessments.",
       "displayName": "Register Actor Profile",
       "operations": [
         {
@@ -494,22 +769,22 @@
           "required": true,
           "typeClasses": []
         },
-        "actorName": {
+        "actorDisplayName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorName",
+          "displayName": "ActorDisplayName",
           "required": true,
           "typeClasses": []
         },
-        "actorRole": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ActorRole",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -601,6 +876,42 @@
             }
           }
         },
+        "isActive": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsActive",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RegistrationTimestamp",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -625,8 +936,8 @@
     },
     "seed-historical-event": {
       "apiName": "seed-historical-event",
-      "description": "Registers a new historical event entry into the local catalog.",
-      "displayName": "Register Historical Event",
+      "description": "Registers a new historical event entry into the catalog with title, date, and description.",
+      "displayName": "Seed Historical Event",
       "operations": [
         {
           "objectTypeApiName": "HistoricalEvent",
@@ -634,6 +945,24 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "catalogSource": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CatalogSource",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -663,7 +992,7 @@
         },
         "eventDate": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
           "displayName": "EventDate",
@@ -750,12 +1079,21 @@
             }
           }
         },
-        "registeredAt": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RegisteredAt",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -784,117 +1122,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-shinka under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ActorProfile": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -903,19 +1233,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "events",
+          "apiName": "authoredAssessments",
           "cardinality": "MANY",
-          "displayName": "events",
-          "linkTypeRid": "ri.ActorProfile.actor-participated-in-event.HistoricalEvent",
-          "objectTypeApiName": "HistoricalEvent",
+          "displayName": "authoredAssessments",
+          "linkTypeRid": "ri.ActorProfile.actor-authored-assessment.JouchoAssessment",
+          "objectTypeApiName": "JouchoAssessment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "actor",
-          "cardinality": "ONE",
-          "displayName": "actor",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.JouchoAssessment.assessment-author-did.ActorProfile",
+          "apiName": "subjectAssessments",
+          "cardinality": "MANY",
+          "displayName": "subjectAssessments",
+          "linkTypeRid": "ri.ActorProfile.actor-subject-of-assessment.JouchoAssessment",
           "objectTypeApiName": "JouchoAssessment",
           "status": "ACTIVE"
         }
@@ -924,7 +1253,7 @@
         "aliases": [],
         "apiName": "ActorProfile",
         "datasources": [],
-        "description": "An entity (person or organization) associated with historical events and joucho assessments.",
+        "description": "Registered profile of an actor who authors or is subject to joucho assessments.",
         "displayName": "Actor Profile",
         "icon": {
           "color": "#2D72D2",
@@ -946,24 +1275,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorName": {
+          "actorDisplayName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorName",
-            "rid": "ri.ActorProfile.actorName",
+            "displayName": "ActorDisplayName",
+            "rid": "ri.ActorProfile.actorDisplayName",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "actorRole": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ActorRole",
-            "rid": "ri.ActorProfile.actorRole",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ActorProfile.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1030,6 +1359,54 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "isActive": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "IsActive",
+            "rid": "ri.ActorProfile.isActive",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ActorProfile.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RegistrationTimestamp",
+            "rid": "ri.ActorProfile.registrationTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ActorProfile.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1064,7 +1441,7 @@
     "CoverageMetric": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1076,7 +1453,7 @@
           "apiName": "coveredEvents",
           "cardinality": "MANY",
           "displayName": "coveredEvents",
-          "linkTypeRid": "ri.CoverageMetric.coverage-covers-events.HistoricalEvent",
+          "linkTypeRid": "ri.CoverageMetric.coverage-snapshot-of-events.HistoricalEvent",
           "objectTypeApiName": "HistoricalEvent",
           "status": "ACTIVE"
         }
@@ -1085,7 +1462,7 @@
         "aliases": [],
         "apiName": "CoverageMetric",
         "datasources": [],
-        "description": "Aggregate count of records (events and assessments) stored locally on the device.",
+        "description": "Aggregate metric tracking the count and completeness of records within the catalog.",
         "displayName": "Coverage Metric",
         "icon": {
           "color": "#2D72D2",
@@ -1095,12 +1472,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assessmentCount": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "AssessmentCount",
-            "rid": "ri.CoverageMetric.assessmentCount",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CoverageMetric.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1143,18 +1520,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "eventCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "EventCount",
-            "rid": "ri.CoverageMetric.eventCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "executionMode": {
             "dataType": {
               "type": "string"
@@ -1179,12 +1544,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "snapshotAt": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CoverageMetric.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CoverageMetric.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sealedRatio": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "SealedRatio",
+            "rid": "ri.CoverageMetric.sealedRatio",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "snapshotTimestamp": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "SnapshotAt",
-            "rid": "ri.CoverageMetric.snapshotAt",
+            "displayName": "SnapshotTimestamp",
+            "rid": "ri.CoverageMetric.snapshotTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalAssessmentCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalAssessmentCount",
+            "rid": "ri.CoverageMetric.totalAssessmentCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "totalEventCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "TotalEventCount",
+            "rid": "ri.CoverageMetric.totalEventCount",
             "status": {
               "type": "active"
             },
@@ -1225,7 +1650,7 @@
     "EncryptionKeyBundle": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1234,11 +1659,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "keyBundle",
-          "cardinality": "ONE",
-          "displayName": "keyBundle",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.JouchoAssessment.assessment-protected-by.EncryptionKeyBundle",
+          "apiName": "protectedAssessments",
+          "cardinality": "MANY",
+          "displayName": "protectedAssessments",
+          "linkTypeRid": "ri.EncryptionKeyBundle.key-bundle-protects-assessment.JouchoAssessment",
           "objectTypeApiName": "JouchoAssessment",
           "status": "ACTIVE"
         }
@@ -1247,7 +1671,7 @@
         "aliases": [],
         "apiName": "EncryptionKeyBundle",
         "datasources": [],
-        "description": "The ephemeral, non-extractable key material derived from a passphrase for AES-GCM-256 encryption.",
+        "description": "A sealed bundle containing the wrapped encryption key derived from a passphrase via PBKDF2-SHA256.",
         "displayName": "Encryption Key Bundle",
         "icon": {
           "color": "#2D72D2",
@@ -1257,12 +1681,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.EncryptionKeyBundle.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.EncryptionKeyBundle.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "derivationIterations": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DerivationIterations",
+            "rid": "ri.EncryptionKeyBundle.derivationIterations",
             "status": {
               "type": "active"
             },
@@ -1329,12 +1777,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "passphraseHash": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "PassphraseHash",
-            "rid": "ri.EncryptionKeyBundle.passphraseHash",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.EncryptionKeyBundle.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.EncryptionKeyBundle.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "saltDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SaltDigest",
+            "rid": "ri.EncryptionKeyBundle.saltDigest",
             "status": {
               "type": "active"
             },
@@ -1365,12 +1837,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "wrappedKey": {
+          "wrappedKeyMaterial": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "WrappedKey",
-            "rid": "ri.EncryptionKeyBundle.wrappedKey",
+            "displayName": "WrappedKeyMaterial",
+            "rid": "ri.EncryptionKeyBundle.wrappedKeyMaterial",
             "status": {
               "type": "active"
             },
@@ -1387,7 +1859,7 @@
     "HistoricalEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1396,29 +1868,39 @@
       },
       "linkTypes": [
         {
-          "apiName": "assessments",
-          "cardinality": "MANY",
-          "displayName": "assessments",
-          "linkTypeRid": "ri.HistoricalEvent.event-has-assessment.JouchoAssessment",
+          "apiName": "subjectEvent",
+          "cardinality": "ONE",
+          "displayName": "subjectEvent",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.JouchoAssessment.assessment-for-event.HistoricalEvent",
           "objectTypeApiName": "JouchoAssessment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "actor",
+          "apiName": "snapshotMetric",
           "cardinality": "ONE",
-          "displayName": "actor",
+          "displayName": "snapshotMetric",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ActorProfile.actor-participated-in-event.HistoricalEvent",
-          "objectTypeApiName": "ActorProfile",
+          "linkTypeRid": "ri.CoverageMetric.coverage-snapshot-of-events.HistoricalEvent",
+          "objectTypeApiName": "CoverageMetric",
           "status": "ACTIVE"
         },
         {
-          "apiName": "coverage",
+          "apiName": "repositoryAnchor",
           "cardinality": "ONE",
-          "displayName": "coverage",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CoverageMetric.coverage-covers-events.HistoricalEvent",
-          "objectTypeApiName": "CoverageMetric",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shinka-historical-catalog-to-repository-anchor.HistoricalEvent",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shinka-historical-catalog-to-canonical-parent.HistoricalEvent",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1426,7 +1908,7 @@
         "aliases": [],
         "apiName": "HistoricalEvent",
         "datasources": [],
-        "description": "A cataloged historical event entry registered via seedEvent.",
+        "description": "A cataloged historical event entry with temporal and descriptive metadata.",
         "displayName": "Historical Event",
         "icon": {
           "color": "#2D72D2",
@@ -1436,6 +1918,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HistoricalEvent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "catalogSource": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CatalogSource",
+            "rid": "ri.HistoricalEvent.catalogSource",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1474,7 +1980,7 @@
           },
           "eventDate": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
             "displayName": "EventDate",
             "rid": "ri.HistoricalEvent.eventDate",
@@ -1532,12 +2038,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "registeredAt": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RegisteredAt",
-            "rid": "ri.HistoricalEvent.registeredAt",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HistoricalEvent.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HistoricalEvent.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1578,7 +2096,7 @@
     "JouchoAssessment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1587,28 +2105,38 @@
       },
       "linkTypes": [
         {
-          "apiName": "event",
+          "apiName": "authoringActor",
           "cardinality": "ONE",
-          "displayName": "event",
+          "displayName": "authoringActor",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HistoricalEvent.event-has-assessment.JouchoAssessment",
-          "objectTypeApiName": "HistoricalEvent",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "authoredAssessments",
-          "cardinality": "MANY",
-          "displayName": "authoredAssessments",
-          "linkTypeRid": "ri.JouchoAssessment.assessment-author-did.ActorProfile",
+          "linkTypeRid": "ri.ActorProfile.actor-authored-assessment.JouchoAssessment",
           "objectTypeApiName": "ActorProfile",
           "status": "ACTIVE"
         },
         {
-          "apiName": "protectedAssessments",
+          "apiName": "relatedEvents",
           "cardinality": "MANY",
-          "displayName": "protectedAssessments",
-          "linkTypeRid": "ri.JouchoAssessment.assessment-protected-by.EncryptionKeyBundle",
+          "displayName": "relatedEvents",
+          "linkTypeRid": "ri.JouchoAssessment.assessment-for-event.HistoricalEvent",
+          "objectTypeApiName": "HistoricalEvent",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "protectingBundle",
+          "cardinality": "ONE",
+          "displayName": "protectingBundle",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.EncryptionKeyBundle.key-bundle-protects-assessment.JouchoAssessment",
           "objectTypeApiName": "EncryptionKeyBundle",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "subjectActor",
+          "cardinality": "ONE",
+          "displayName": "subjectActor",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ActorProfile.actor-subject-of-assessment.JouchoAssessment",
+          "objectTypeApiName": "ActorProfile",
           "status": "ACTIVE"
         }
       ],
@@ -1616,8 +2144,8 @@
         "aliases": [],
         "apiName": "JouchoAssessment",
         "datasources": [],
-        "description": "A sealed, AES-GCM-256 encrypted emotional evaluation record tied to a historical event and its author.",
-        "displayName": "Emotional Assessment (Joucho)",
+        "description": "A sealed record capturing an actor's emotional state (joucho) at a given point, encrypted with AES-GCM-256.",
+        "displayName": "Emotional Assessment",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1626,12 +2154,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authorDid": {
+          "assessmentTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "AssessmentTimestamp",
+            "rid": "ri.JouchoAssessment.assessmentTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthorDid",
-            "rid": "ri.JouchoAssessment.authorDid",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.JouchoAssessment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1656,30 +2196,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.JouchoAssessment.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "encryptedPayload": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EncryptedPayload",
-            "rid": "ri.JouchoAssessment.encryptedPayload",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "encryptionSalt": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "EncryptionSalt",
-            "rid": "ri.JouchoAssessment.encryptionSalt",
             "status": {
               "type": "active"
             },
@@ -1734,6 +2250,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "jouchoLevel": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "JouchoLevel",
+            "rid": "ri.JouchoAssessment.jouchoLevel",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jouchoScore": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "JouchoScore",
+            "rid": "ri.JouchoAssessment.jouchoScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.JouchoAssessment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "recipientDid": {
             "dataType": {
               "type": "string"
@@ -1746,12 +2298,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "recordedAt": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "RecordedAt",
-            "rid": "ri.JouchoAssessment.recordedAt",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.JouchoAssessment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1788,54 +2340,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shinkaHistoricalCatalogGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "shinkaHistoricalCatalogGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.shinka-historical-catalog-to-repository-anchor.HistoricalEvent",
+          "objectTypeApiName": "HistoricalEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "shinkaHistoricalCatalogDomainItems",
+          "cardinality": "MANY",
+          "displayName": "shinkaHistoricalCatalogDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.shinka-historical-catalog-to-canonical-parent.HistoricalEvent",
+          "objectTypeApiName": "HistoricalEvent",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiShinka",
-    "description": "Ontology for cataloging historical events and recording sealed emotional assessments (joucho) per actor, with local-only encrypted storage and read-cap governance.",
-    "displayName": "Shinka Historical Event Catalog",
+    "description": "Ontology for cataloging historical events and recording sealed emotional assessments (joucho) per actor with encryption key governance.",
+    "displayName": "Shinka Historical Catalog",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-shinka-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
